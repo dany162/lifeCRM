@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>LIFE RPG</title>
+<meta name="claude:search" content="LIFE RPG: интерактивный прототип персональной RPG-системы управления жизнью. Задачи, цели, привычки, навыки, обучение, финансы, достижения и аналитика с опытом и уровнями. Тёмный игровой интерфейс, похож на Habitica, Notion и Todoist с геймификацией.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+*{box-sizing:border-box}
+:root{--bg:#0c0d13;--card:#151722;--c2:#1d2030;--ln:#2a2e45;--tx:#e9eaf4;--mu:#8a8fa9;--v:#8b5cf6;--b:#3b82f6;--t:#14b8a6;--ok:#22c55e;--er:#ef4444;--wa:#f59e0b;color-scheme:dark;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:radial-gradient(900px 500px at 85% -10%,#2a1b5566,transparent),var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.app{display:grid;grid-template-columns:236px 1fr;min-height:100vh}
+aside{position:sticky;top:env(safe-area-inset-top,0px);height:100vh;padding:20px 14px;border-right:1px solid var(--ln);display:flex;flex-direction:column;background:#0f1019cc}
+.logo{font-weight:800;font-size:21px;letter-spacing:.06em;background:linear-gradient(90deg,var(--v),var(--t));-webkit-background-clip:text;background-clip:text;color:transparent;padding:2px 10px 18px}
+nav{display:flex;flex-direction:column;gap:3px}
+nav a{display:flex;gap:11px;align-items:center;padding:10px 12px;border-radius:10px;color:var(--mu);text-decoration:none;transition:background .2s,color .2s}
+nav a:hover{background:var(--c2);color:var(--tx)}
+nav a.on{background:linear-gradient(90deg,#8b5cf633,#3b82f620);color:var(--tx);box-shadow:inset 0 0 0 1px #8b5cf655}
+.mini{margin-top:auto;padding:12px;border:1px solid var(--ln);border-radius:12px;background:var(--card);display:flex;gap:10px;align-items:center;font-size:13px}
+main{padding:28px;max-width:1240px;width:100%;animation:fi .3s}
+@keyframes fi{from{opacity:0;transform:translateY(6px)}}
+h1{font-size:26px;margin:0;letter-spacing:-.01em}h2,h3{margin:0 0 10px}h3{font-size:16px}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.grow{flex:1;min-width:0}.mu,small{color:var(--mu)}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:18px;box-shadow:0 8px 24px #0005}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:16px;align-items:start}.full{grid-column:1/-1}
+.g4{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stack{display:flex;flex-direction:column;gap:12px}
+.stat{display:flex;flex-direction:column;gap:2px}.stat span{font-size:18px;width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:#8b5cf622;border:1px solid #8b5cf655;margin-bottom:6px}.stat b{font-size:26px}
+.bar{height:8px;background:var(--c2);border-radius:99px;overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--v),var(--b));transition:width .5s}
+.btn{background:linear-gradient(135deg,var(--v),var(--b));color:#fff;border:0;border-radius:10px;padding:9px 15px;font:inherit;font-weight:600;cursor:pointer;transition:transform .15s,opacity .2s}
+.btn:hover{opacity:.9}.btn:active{transform:scale(.97)}.btn.g{background:var(--c2);color:var(--tx);border:1px solid var(--ln)}.btn.s{padding:5px 10px;font-size:13px}.btn.d{background:#ef444422;color:#ff8a8a;border:1px solid #ef444455}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--t);outline-offset:2px}
+input,select,textarea{background:var(--c2);color:var(--tx);border:1px solid var(--ln);border-radius:10px;padding:9px 11px;font:inherit;width:100%}
+.row input,.row select{width:auto;min-width:130px}
+label{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--mu);margin-bottom:12px}
+.tag{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;background:var(--c2);border:1px solid var(--ln);color:var(--mu)}
+.tag.high{color:#ff8a8a;border-color:#ef444455}.tag.mid{color:#fbbf24;border-color:#f59e0b55}.tag.low{color:#5eead4;border-color:#14b8a655}.tag.xp{color:#c4b5fd;border-color:#8b5cf666}
+.late{color:#ff8a8a}
+.item{display:flex;gap:12px;align-items:center;padding:12px 14px;border:1px solid var(--ln);border-radius:12px;background:var(--card)}
+.item.done .t{text-decoration:line-through;color:var(--mu)}
+.chk{width:28px;height:28px;border-radius:9px;border:2px solid var(--ln);background:none;color:#fff;cursor:pointer;flex:none;font-size:14px}
+.chk.on{background:var(--ok);border-color:var(--ok)}
+.hero{display:flex;gap:16px;align-items:center}
+.av{width:72px;height:72px;border-radius:20px;display:grid;place-items:center;font-size:38px;background:linear-gradient(135deg,#8b5cf655,#14b8a633);border:1px solid #8b5cf6aa;flex:none}
+.coin{font-weight:700;padding:6px 12px;border-radius:99px;background:#f59e0b22;border:1px solid #f59e0b66;color:#fbbf24;white-space:nowrap}
+.ring{width:64px;height:64px;border-radius:50%;background:conic-gradient(var(--v) calc(var(--p)*1%),var(--c2) 0);display:grid;place-items:center;position:relative;flex:none}
+.ring:before{content:"";position:absolute;inset:6px;background:var(--card);border-radius:50%}.ring b{position:relative;font-size:13px}
+.bars{display:flex;gap:6px;height:150px;align-items:flex-end}
+.col{flex:1;display:flex;flex-direction:column;height:100%;justify-content:flex-end;align-items:center;gap:4px;min-width:0}
+.pair{flex:1;width:100%;display:flex;align-items:flex-end;gap:2px}
+.pair i{flex:1;background:linear-gradient(var(--v),var(--b));border-radius:5px 5px 0 0;min-height:2px;transition:height .5s}.pair .b2{background:linear-gradient(var(--t),#0d9488)}
+.col small{font-size:11px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.chip{padding:6px 13px;border-radius:99px;border:1px solid var(--ln);background:none;color:var(--mu);cursor:pointer;font:inherit;font-size:13px}.chip.on{background:#8b5cf633;color:var(--tx);border-color:var(--v)}
+.cal{display:grid;grid-template-columns:repeat(14,1fr);gap:3px;margin-top:8px}.cal i{aspect-ratio:1;border-radius:4px;background:var(--c2)}.cal i.on{background:var(--t)}.cal i.td{outline:1px solid var(--v)}
+.ach.lock{opacity:.55;filter:grayscale(.7)}.ach .ic{font-size:34px}.ach.un{border-color:#8b5cf6aa;box-shadow:0 0 24px #8b5cf633}
+.ov{position:fixed;inset:0;background:#000a;display:grid;place-items:center;padding:16px;z-index:50;overflow:auto}
+.mod{background:var(--card);border:1px solid var(--ln);border-radius:18px;padding:22px;width:100%;max-width:480px;max-height:90vh;overflow:auto}
+.toasts{position:fixed;right:16px;top:calc(16px + env(safe-area-inset-top,0px));display:flex;flex-direction:column;gap:8px;z-index:60}
+.toast{background:var(--c2);border:1px solid var(--v);padding:11px 15px;border-radius:12px;box-shadow:0 8px 24px #000a;animation:fi .25s}
+table{width:100%;border-collapse:collapse}td{padding:9px 6px;border-bottom:1px solid var(--ln)}
+.scroll{overflow-x:auto}
+.donut{width:120px;height:120px;border-radius:50%;flex:none}
+@media(max-width:820px){.app{display:block}
+aside{position:fixed;top:auto;bottom:0;left:0;right:0;height:auto;flex-direction:row;overflow-x:auto;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));border-right:0;border-top:1px solid var(--ln);z-index:20;background:#0f1019f5}
+.logo,.mini{display:none}nav{flex-direction:row;gap:2px}nav a{flex-direction:column;gap:2px;font-size:11px;padding:6px 10px;white-space:nowrap}
+main{padding:16px 14px 100px}h1{font-size:22px}.cols{grid-template-columns:1fr}}
+.kb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start;margin-top:6px}.kcol{background:#ffffff08;border:1px solid var(--ln);border-radius:16px;padding:14px}.kcard{background:linear-gradient(160deg,var(--c2),var(--card));border:1px solid var(--ln);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;transition:border-color .2s,transform .2s}.kcard:hover{border-color:var(--t);transform:translateY(-2px)}.dot{width:9px;height:9px;border-radius:50%;flex:none}@media(max-width:820px){.kb{grid-template-columns:1fr}}
+body{font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background-color:var(--bg);background-image:linear-gradient(#ffffff06 1px,transparent 1px),linear-gradient(90deg,#ffffff06 1px,transparent 1px),radial-gradient(900px 500px at 85% -10%,#2a1b5577,transparent);background-size:32px 32px,32px 32px,auto}
+h1,h2,h3,.logo,.stat b,.coin,.tag.xp,.chip{font-family:'Chakra Petch',Inter,system-ui,sans-serif}
+h1{font-size:28px;font-weight:700}.card{background:linear-gradient(180deg,#1a1d2c,var(--card));position:relative;transition:border-color .2s}.card:hover{border-color:#3b4064}
+.card:before{content:'';position:absolute;inset:0 18px auto 18px;height:1px;background:linear-gradient(90deg,transparent,#8b5cf6aa,#14b8a6aa,transparent)}
+.hero{background:radial-gradient(520px 220px at 0% 0%,#8b5cf633,transparent),linear-gradient(180deg,#1a1d2c,var(--card))}
+.bar{height:10px;box-shadow:inset 0 1px 3px #0009}.bar i{background:linear-gradient(90deg,var(--v),var(--b),var(--t));box-shadow:0 0 12px #8b5cf6aa}
+.btn{box-shadow:0 4px 18px #8b5cf655}.btn.g,.btn.d{box-shadow:none}
+nav a.on{box-shadow:inset 0 0 0 1px #8b5cf655,0 0 20px #8b5cf622}
+.av{background:radial-gradient(circle at 50% 30%,#8b5cf655,#0c0d13);box-shadow:0 0 24px #8b5cf655}.av svg{filter:drop-shadow(0 2px 0 #0008)}
+.kcard[draggable=true]{cursor:grab}.kcard:active{cursor:grabbing}.kcol.over{border-color:var(--t)}
+.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.slot{border:1px dashed #3b4064;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px;align-items:flex-start;background:#ffffff06}.sic{font-size:28px}
+.ally{display:inline-flex;align-items:center;gap:5px;padding:3px 11px 3px 4px;border-radius:99px;background:var(--c2);border:1px solid var(--ln);font-size:13px}.ally i{font-style:normal;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#8b5cf655,#14b8a655)}
+.ach.un{animation:glow 3s ease-in-out infinite alternate}@keyframes glow{to{box-shadow:0 0 34px #14b8a644}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<link rel='stylesheet' href='https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600&display=swap'>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.umd.js"></script>
+<script>
+const {useState,useEffect}=React,html=htm.bind(React.createElement),KEY='liferpg.v1';
+function D(n){const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+const TODAY=()=>D(0);let uid=Date.now();const id=()=>'i'+(uid++);
+const mk=i=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()+i);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
+const SK=[['prog','Программирование','💻','Интерфейсы, архитектура и чистый код'],['des','Дизайн','🎨','UI/UX, типографика, композиция'],['sal','Продажи','🤝','Переговоры, возражения, закрытие сделок'],['eng','Английский язык','🇬🇧','Документация и разговорная практика'],['fit','Физическая подготовка','🏋️','Сила, выносливость и режим'],['fin','Финансовая грамотность','💰','Бюджет, инвестиции, финансовая подушка']];
+const CATS=[...SK.map(x=>[x[0],x[1]]),['life','Личное']];
+const STT=[['int','Интеллект'],['dis','Дисциплина'],['str','Сила'],['end','Выносливость'],['fin','Финансовая грамотность'],['com','Коммуникация']];
+const CS={prog:'int',eng:'int',des:'com',sal:'com',fit:['str','end'],fin:'fin',life:'dis'};
+const PR={low:'Низкий',mid:'Средний',high:'Высокий'},TS={todo:'Ожидает',prog:'В процессе',done:'Выполнена'},GT={day:'Ежедневная',week:'Недельная',month:'Месячная',long:'Долгосрочная'};
+const FC=['Зарплата','Фриланс','Подарки','Жильё','Еда','Транспорт','Обучение','Здоровье','Развлечения','Другое'].map(x=>[x,x]);
+const cn=c=>(CATS.find(x=>x[0]===c)||[0,'Личное'])[1];
+const need=l=>100+l*100,sl=x=>Math.floor(x/100)+1,fmt=n=>Math.round(n).toLocaleString('ru-RU'),pct=(a,b)=>b?Math.round(a/b*100):0;
+const dfmt=d=>d?new Date(d+'T12:00').toLocaleDateString('ru',{day:'numeric',month:'short'}):'без срока';
+const wd=d=>new Date(d+'T12:00').toLocaleDateString('ru',{weekday:'short'});
+const lastDays=n=>Array.from({length:n},(_,i)=>D(i-n+1));
+const streak=s=>{let n=0,i=s.log[D(0)]>0?0:1;while(s.log[D(-i)]>0){n++;i++}return n};
+const hs=h=>{let n=0,i=h.days.includes(D(0))?0:1;while(h.days.includes(D(-i))){n++;i++}return n};
+const gp=(s,g)=>{const l=g.tk.map(i=>s.tasks.find(t=>t.id===i)).filter(Boolean);return l.length?pct(l.filter(t=>t.st==='done').length,l.length):Math.min(100,g.p)};
+const bal=s=>s.tx.reduce((a,t)=>a+(t.type==='in'?t.amt:-t.amt),0);
+const ACH=[['a1','🏁','Первые 10 задач','Выполните 10 задач',100,s=>[s.tasks.filter(t=>t.st==='done').length,10]],
+['a2','🌱','Первый уровень','Достигните 2 уровня',20,s=>[s.lvl,2]],
+['a3','⚔️','Герой','Достигните 8 уровня',150,s=>[s.lvl,8]],
+['a4','🔥','7 дней активности','Получайте опыт 7 дней подряд',70,s=>[streak(s),7]],
+['a5','🎯','Первая цель','Завершите первую цель',100,s=>[s.goals.filter(g=>g.rw).length,1]],
+['a6','🧙','Освоенный навык','Прокачайте любой навык до 5 уровня',120,s=>[Math.max(...Object.values(s.sk).map(k=>sl(k.xp))),5]],
+['a7','📖','Книгочей','Завершите обучение',60,s=>[s.learning.filter(l=>l.st==='done').length,1]]].map(([id,i,t,d,r,f])=>({id,i,t,d,r,f}));
+
+function seed(){
+const T=(title,pr,cat,dl,xp,st,dd='',desc='')=>({id:id(),title,desc,pr,cat,dl,xp,st,rw:st==='done',dd});
+const tasks=[T('Изучить React Hooks','high','prog',D(1),50,'prog','','useState, useEffect и кастомные хуки'),T('Макет главной страницы','mid','des',D(2),40,'todo','','Первый экран и сетка'),T('Холодные звонки: 5 клиентов','high','sal',D(0),60,'todo'),T('Тренировка: ноги','mid','fit',D(1),30,'todo'),T('Повторить 30 слов','low','eng',D(3),20,'todo'),T('Составить бюджет на месяц','mid','fin',D(4),40,'todo'),
+T('Настроить окружение','mid','prog',D(-3),30,'done',D(-3)),T('Глава по UX','low','des',D(-2),25,'done',D(-2)),T('Созвон с наставником','mid','life',D(-2),30,'done',D(-2)),T('Утренняя пробежка','low','fit',D(-1),20,'done',D(-1)),T('Оплатить подписки','low','fin',D(0),15,'done',TODAY()),T('Макет лендинга','high','des',D(0),50,'done',TODAY()),T('Разобрать почту','low','life',D(-4),10,'done',D(-4))];
+const G=(title,desc,type,cat,start,end,tk,p)=>({id:id(),title,desc,type,cat,start,end,tk,p,rw:false});
+const goals=[G('Выучить TypeScript','Пройти курс и написать 2 проекта','long','prog',D(-30),D(60),[tasks[0].id,tasks[6].id],0),G('Сделать план дня','Планировать каждое утро','day','life',D(0),D(0),[],60),G('Закрыть 3 сделки','Недельный план продаж','week','sal',D(-2),D(5),[tasks[2].id],0),G('Накопить 100 000 ₽','Финансовая подушка','month','fin',D(-10),D(20),[],62),G('Портфолио из 5 проектов','Собрать кейсы для резюме','long','des',D(-20),D(120),[tasks[1].id,tasks[11].id],0)];
+const H=(name,cat,k)=>{const days=[];for(let i=0;i<28;i++)if((i+k)%6!==0)days.push(D(-i));return{id:id(),name,cat,days,paid:days.slice()}};
+const habits=[H('Читать 30 минут','life',1),H('Тренироваться','fit',2),H('Изучать программирование','prog',3),H('Просыпаться вовремя','life',4),H('Планировать день','life',5)];
+const tx=[];for(let i=0;i<6;i++){const m=mk(-i);[['in',120000,'Зарплата','Основная работа','01'],['in',15000+i*4000,'Фриланс','Заказ на вёрстку','03'],['out',35000,'Жильё','Аренда','02'],['out',17000+i*1500,'Еда','Продукты','04'],['out',4200,'Транспорт','Проездной','02'],['out',8000-i*500,'Обучение','Курсы','03'],['out',7000+i*1200,'Развлечения','Кино и встречи','04']].forEach(([type,amt,cat,note,dd])=>tx.push({id:id(),type,amt,cat,note,date:m+'-'+dd}))}
+const L=(title,type,desc,p,st,start,end)=>({id:id(),title,type,desc,p,st,start,end,rw:st==='done'});
+const learning=[L('React и TypeScript с нуля','Курс','Видеокурс с практикой',65,'prog',D(-25),D(15)),L('Атомные привычки','Книга','Джеймс Клир',100,'done',D(-40),D(-10)),L('Не заставляйте меня думать','Книга','Основы юзабилити',40,'prog',D(-8),D(20)),L('UX-дизайн: основы','Программа','Учебная программа на 8 недель',20,'prog',D(-5),D(50)),L('Путь к Middle за 6 месяцев','План','Личный план развития',10,'plan',D(0),D(180))];
+const xps=[640,380,210,250,170,120],sk=Object.fromEntries(SK.map((x,i)=>[x[0],{xp:xps[i],h:[{d:D(-1),n:40,w:'Задача выполнена'},{d:D(-4),n:30,w:'Привычка'}]}]));
+const lg=[40,85,60,110,45,90,70,30,55,0,65,80,50,95],log={};lg.forEach((v,i)=>log[D(-i)]=v);
+return{name:'Даниил',av:'🧙',lvl:7,xp:650,coins:340,st:{int:72,dis:65,str:48,end:55,fin:40,com:58},sk,tasks,goals,habits,learning,tx,ach:{a2:1,a4:1,a6:1,a7:1},log,msgs:[]}}
+
+function gain(s,n,cat,why){const d=TODAY();s.xp+=n;s.coins+=Math.round(n/5);s.log[d]=(s.log[d]||0)+n;
+while(s.xp>=need(s.lvl)){s.xp-=need(s.lvl);s.lvl++;s.coins+=50;s.msgs.push('🎉 Новый уровень: '+s.lvl)}
+if(s.sk[cat]){s.sk[cat].xp+=n;s.sk[cat].h.unshift({d,n,w:why});s.sk[cat].h=s.sk[cat].h.slice(0,8)}
+[].concat(CS[cat]||'dis').forEach(k=>s.st[k]=Math.min(100,s.st[k]+n/25))}
+function sync(s){
+s.tasks.forEach(t=>{if(t.st==='done'&&!t.rw){t.rw=true;t.dd=TODAY();gain(s,t.xp,t.cat,'Задача: '+t.title);s.msgs.push('✅ +'+t.xp+' XP · '+t.title)}});
+s.habits.forEach(h=>h.days.forEach(d=>{if(!h.paid.includes(d)){h.paid.push(d);gain(s,10,h.cat,'Привычка: '+h.name);s.msgs.push('🔁 +10 XP · '+h.name)}}));
+s.goals.forEach(g=>{if(!g.rw&&gp(s,g)>=100){g.rw=true;gain(s,100,g.cat,'Цель: '+g.title);s.coins+=50;s.msgs.push('🎯 Цель достигнута · +100 XP')}});
+s.learning.forEach(l=>{if(l.p>=100){l.st='done';if(!l.rw){l.rw=true;gain(s,80,'life','Обучение: '+l.title);s.msgs.push('📚 Завершено · +80 XP')}}});
+ACH.forEach(a=>{if(!s.ach[a.id]){const[c,t]=a.f(s);if(c>=t){s.ach[a.id]=1;s.coins+=a.r;s.msgs.push('🏆 Достижение: '+a.t+' · +'+a.r+' 🪙')}}})}
+
+let pushToast=()=>{};
+function useStore(){
+const [s,set]=useState(()=>{try{const r=JSON.parse(localStorage.getItem(KEY));if(r&&r.tasks)return mig(r)}catch(e){}return mig(seed())});
+const up=fn=>{const d=structuredClone(s);fn(d);sync(d);const m=d.msgs;d.msgs=[];try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}set(d);m.forEach(x=>pushToast(x))};
+return[s,up]}
+function useHash(){const [h,sh]=useState(location.hash.slice(1)||'home');useEffect(()=>{const f=()=>sh(location.hash.slice(1)||'home');addEventListener('hashchange',f);return()=>removeEventListener('hashchange',f)},[]);return h}
+
+const Bar=({v})=>html`<div class=bar><i style=${{width:Math.min(100,v)+'%'}}></i></div>`;
+const Ring=({v})=>html`<div class=ring style=${{'--p':v}}><b>${v}%</b></div>`;
+const COL=['#8b5cf6','#3b82f6','#14b8a6','#22c55e','#f59e0b','#ef4444'],DM={WebkitMask:'radial-gradient(circle 36px,transparent 98%,#000 100%)',mask:'radial-gradient(circle 36px,transparent 98%,#000 100%)'};
+const Spark=({d})=>{const m=Math.max(1,...d),n=d.length-1||1;return html`<svg viewBox="0 0 100 28" preserveAspectRatio="none" style=${{width:'100%',height:28,marginTop:6}}><polyline fill="none" stroke="#14b8a6" strokeWidth="2" points=${d.map((v,i)=>(i/n*100)+','+(26-Math.max(0,v)/m*24)).join(' ')}/></svg>`};
+const Stat=({i,l,v,sp})=>html`<div class="card stat"><span>${i}</span><b>${v}</b><small>${l}</small>${sp&&html`<${Spark} d=${sp}/>`}</div>`;
+const Hd=({t,children})=>html`<div class=hd><h1>${t}</h1><div class=row>${children}</div></div>`;
+const Bars=({d})=>{const m=Math.max(1,...d.map(x=>Math.max(x.v,x.w||0)));return html`<div class=bars>${d.map(x=>html`<div class=col key=${x.l}><div class=pair><i title=${fmt(x.v)} style=${{height:x.v/m*100+'%'}}></i>${x.w!=null&&html`<i class=b2 title=${fmt(x.w)} style=${{height:x.w/m*100+'%'}}></i>`}</div><small>${x.l}</small></div>`)}</div>`};
+const Modal=({t,onClose,children})=>html`<div class=ov onClick=${onClose}><div class=mod onClick=${e=>e.stopPropagation()}><h3>${t}</h3>${children}</div></div>`;
+const Opts=({o})=>o.map(([a,b])=>html`<option key=${a} value=${a}>${b}</option>`);
+const Form=({f,title,ok,onClose})=>html`<${Modal} t=${title} onClose=${onClose}><form onSubmit=${e=>{e.preventDefault();const fd=new FormData(e.target),o={};f.forEach(x=>o[x.n]=x.t==='multi'?fd.getAll(x.n):fd.get(x.n));ok(o);onClose()}}>${f.map(x=>html`<label key=${x.n}>${x.l}${x.t==='area'?html`<textarea name=${x.n} defaultValue=${x.v} rows=2/>`:x.t==='sel'?html`<select name=${x.n} defaultValue=${x.v}><${Opts} o=${x.o}/></select>`:x.t==='multi'?html`<select multiple size=4 name=${x.n} defaultValue=${x.v}><${Opts} o=${x.o}/></select>`:html`<input name=${x.n} type=${x.t||'text'} defaultValue=${x.v} required=${x.r} step=any/>`}</label>`)}<div class=row><button class=btn type=submit>Сохранить</button><button class="btn g" type=button onClick=${onClose}>Отмена</button></div></form><//>`;
+const dl=t=>html`<span class=${t.dl&&t.dl<TODAY()&&t.st!=='done'?'late':''}>${dfmt(t.dl)}</span>`;
+
+function Home({s,up}){
+const top=s.tasks.filter(t=>t.st!=='done').sort((a,b)=>(a.dl||'9').localeCompare(b.dl||'9')).slice(0,5),t0=TODAY();
+const rating=s.lvl*100+Math.round(Object.values(s.st).reduce((a,b)=>a+b,0))+Object.values(s.eq||{}).reduce((a,b)=>a+b*25,0);
+return html`<${Hd} t="Главная"><span class=coin>🪙 ${s.coins} LIFE COINS</span><//>
+<div class=cols>
+<div class='card hero full'><div class=av><${Pixel} av=${s.av}/></div><div class=grow><small>С возвращением! Активных квестов: ${s.tasks.filter(t=>t.st!=='done').length}</small><h2>${s.name}</h2><div class=mu>Уровень ${s.lvl} · рейтинг ${rating}</div><${Bar} v=${pct(s.xp,need(s.lvl))}/><small>${s.xp} / ${need(s.lvl)} XP до уровня ${s.lvl+1}</small></div></div>
+<div class="g4 full"><${Stat} i="✅" l="Выполнено сегодня" v=${s.tasks.filter(t=>t.dd===t0&&t.st==='done').length}/><${Stat} i="📌" l="Активные задачи" v=${s.tasks.filter(t=>t.st!=='done').length}/><${Stat} i="✨" l="Опыт за день" v=${s.log[t0]||0}/><${Stat} i="🔥" l="Серия дней" v=${streak(s)}/></div>
+<div class=card><h3>Характеристики</h3>${STT.map(([k,l])=>html`<div key=${k}><div class=row><span class=grow>${l}</span><b>${Math.round(s.st[k])}</b></div><${Bar} v=${s.st[k]}/></div>`)}</div>
+<div class=card><h3>Ближайшие задачи</h3><div class=stack>${top.length?top.map(t=>html`<div class=item key=${t.id}><button class=chk title="Завершить" onClick=${()=>up(d=>{d.tasks.find(x=>x.id===t.id).st='done'})}></button><div class=grow><div>${t.title}</div><small>${dl(t)} · <span class="tag ${t.pr}">${PR[t.pr]}</span></small></div><span class="tag xp">+${t.xp} XP</span></div>`):html`<div class=mu>Все задачи выполнены. Создайте новую на странице «Мои задачи».</div>`}</div></div>
+<div class=card><h3>Цели</h3>${s.goals.slice(0,4).map(g=>html`<div key=${g.id}><div class=row><span class=grow>${g.title}</span><b>${gp(s,g)}%</b></div><${Bar} v=${gp(s,g)}/><small>до ${dfmt(g.end)}</small></div>`)}</div>
+<${Equip} s=${s} up=${up}/><div class=card><h3>Последние достижения</h3><div class=stack>${ACH.filter(a=>s.ach[a.id]).slice(-3).map(a=>html`<div class=item key=${a.id}><span style=${{fontSize:26}}>${a.i}</span><div class=grow><b>${a.t}</b><br/><small>${a.d}</small></div><span class=coin>+${a.r} 🪙</span></div>`)}</div></div><div class=card><h3>Активность за 7 дней (XP)</h3><${Bars} d=${lastDays(7).map(d=>({l:wd(d),v:s.log[d]||0}))}/></div></div>`}
+
+function Tasks({s,up}){
+const [vw,sv]=useState('board'),[q,sq]=useState(''),[fs,sf]=useState(''),[fp,sp]=useState(''),[fc,sc]=useState(''),[m,sm]=useState(null);
+const L=s.tasks.filter(t=>(!fs||t.st===fs)&&(!fp||t.pr===fp)&&(!fc||t.cat===fc)&&(t.title+t.desc).toLowerCase().includes(q.toLowerCase())).sort((a,b)=>(a.st==='done')-(b.st==='done')||(a.dl||'9').localeCompare(b.dl||'9'));
+const fields=t=>[{n:'title',l:'Название',v:t.title,r:1},{n:'desc',l:'Описание',v:t.desc,t:'area'},{n:'pr',l:'Приоритет',v:t.pr||'mid',t:'sel',o:Object.entries(PR)},{n:'cat',l:'Категория',v:t.cat||'life',t:'sel',o:CATS},{n:'dl',l:'Дедлайн',v:t.dl,t:'date'},{n:'xp',l:'Награда XP',v:t.xp||30,t:'number',r:1},{n:'who',l:'Союзник',v:t.who||'',t:'sel',o:[['','Без союзника'],...ALLY.map(a=>[a[0],a[1]+' '+a[2]+' — '+a[3]])]},{n:'st',l:'Статус',v:t.st||'todo',t:'sel',o:Object.entries(TS)}];
+const save=o=>up(d=>{o.xp=Math.max(0,+o.xp||0);if(m.id)Object.assign(d.tasks.find(x=>x.id===m.id),o);else d.tasks.push({id:id(),rw:false,dd:'',...o})});
+return html`<${Hd} t="Мои задачи"><button class="chip ${vw==='board'?'on':''}" onClick=${()=>sv('board')}>Доска</button><button class="chip ${vw==='list'?'on':''}" onClick=${()=>sv('list')}>Список</button><button class=btn onClick=${()=>sm({})}>+ Новая задача</button><//>
+<div class='row' style=${{marginBottom:14}}><b>Отряд</b>${ALLY.map(a=>html`<span class=ally key=${a[0]} title=${a[2]+' — '+a[3]}><i>${a[1]}</i>${a[2]} · ${s.tasks.filter(t=>t.who===a[0]&&t.st!=='done').length}</span>`)}</div><div class="row" style=${{marginBottom:16}}><input placeholder="Поиск по задачам" value=${q} onInput=${e=>sq(e.target.value)} style=${{flex:1,minWidth:180}}/><select value=${fs} onChange=${e=>sf(e.target.value)}><option value="">Все статусы</option><${Opts} o=${Object.entries(TS)}/></select><select value=${fp} onChange=${e=>sp(e.target.value)}><option value="">Любой приоритет</option><${Opts} o=${Object.entries(PR)}/></select><select value=${fc} onChange=${e=>sc(e.target.value)}><option value="">Все категории</option><${Opts} o=${CATS}/></select></div>
+<div class=stack>${vw==='board'?null:L.length?L.map(t=>html`<div class="item ${t.st==='done'?'done':''}" key=${t.id}><button class="chk ${t.st==='done'?'on':''}" title="Выполнено" onClick=${()=>up(d=>{const x=d.tasks.find(y=>y.id===t.id);x.st=x.st==='done'?'todo':'done'})}>${t.st==='done'?'✓':''}</button>
+<div class=grow><div class=t>${t.title}</div>${t.desc&&html`<small>${t.desc}</small><br/>`}<small>${cn(t.cat)} · ${dl(t)} · <span class="tag ${t.pr}">${PR[t.pr]}</span></small></div>
+<select value=${t.st} onChange=${e=>up(d=>{d.tasks.find(y=>y.id===t.id).st=e.target.value})} style=${{width:130}}><${Opts} o=${Object.entries(TS)}/></select>
+<span class="tag xp">${t.rw?'✓ ':'+'}${t.xp} XP</span><button class="btn g s" onClick=${()=>sm(t)}>Изменить</button><button class="btn d s" onClick=${()=>up(d=>{d.tasks=d.tasks.filter(y=>y.id!==t.id)})}>Удалить</button></div>`):html`<div class="card mu">Ничего не найдено. Измените фильтры или создайте задачу.</div>`}</div>${vw==='board'&&html`<${Board} L=${L} up=${up} sm=${sm}/>`}<${Velocity} s=${s}/>
+${m&&html`<${Form} key=${m.id||'new'} title=${m.id?'Редактирование задачи':'Новая задача'} f=${fields(m)} ok=${save} onClose=${()=>sm(null)}/>`}`}
+
+function Board({L,up,sm}){
+const C=[['todo','К выполнению','var(--mu)'],['prog','В процессе','var(--b)'],['done','Выполнено','var(--ok)']],mv=(t,st)=>up(d=>{d.tasks.find(y=>y.id===t.id).st=st});
+return html`<div class=kb>${C.map(([k,n,c],ci)=>html`<div class=kcol key=${k} onDragOver=${e=>e.preventDefault()} onDrop=${e=>{e.preventDefault();const t=L.find(x=>x.id===e.dataTransfer.getData('text/plain'));if(t&&t.st!==k)mv(t,k)}}><div class=row style=${{marginBottom:10}}><i class=dot style=${{background:c}}></i><b class=grow>${n}</b><span class=tag>${L.filter(t=>t.st===k).length}</span></div><div class=stack>${L.filter(t=>t.st===k).map(t=>html`<div class=kcard key=${t.id} draggable=${true} onDragStart=${e=>e.dataTransfer.setData('text/plain',t.id)}><b>${t.title}</b>${t.desc&&html`<small>${t.desc}</small>`}<div class=row><span class="tag ${t.pr}">${PR[t.pr]}</span><span class="tag xp">${t.rw?'✓ ':'+'}${t.xp} XP</span></div><div class=row><small class=grow>${al(t)}${cn(t.cat)} · ${dl(t)}</small>${ci>0&&html`<button class="btn g s" title="Назад" onClick=${()=>mv(t,C[ci-1][0])}>←</button>`}${ci<2&&html`<button class="btn s" title="Дальше" onClick=${()=>mv(t,C[ci+1][0])}>→</button>`}<button class="btn g s" title="Изменить" onClick=${()=>sm(t)}>✎</button></div></div>`)}${!L.some(t=>t.st===k)&&html`<small>Пусто</small>`}</div></div>`)}</div>`}
+function Tree({s,o,so}){
+const cx=350,cy=390;
+return html`<div class=card style=${{marginBottom:16}}><h3>Древо навыков</h3><svg viewBox="0 0 700 430" style=${{width:'100%',maxHeight:480}}>${SK.map(([k,n,ic],i)=>{const a=(-75+i*30)*Math.PI/180,P=j=>[cx+Math.sin(a)*44*j,cy-Math.cos(a)*44*j],l=sl(s.sk[k].xp),c=COL[i],[ex,ey]=P(7);
+return html`<g key=${k}><line x1=${cx} y1=${cy} x2=${ex} y2=${ey} stroke=${c} strokeOpacity=".35" strokeWidth="2"/>${[1,2,3,4,5,6].map(j=>{const[x,y]=P(j);return html`<circle key=${j} cx=${x} cy=${y} r="11" fill=${l>j?c:'#1d2030'} stroke=${c} strokeWidth="2"/>`})}<g style=${{cursor:'pointer'}} onClick=${()=>so(o===k?'':k)}><circle cx=${ex} cy=${ey} r="21" fill="#151722" stroke=${c} strokeWidth=${o===k?5:3}/><text x=${ex} y=${ey+7} textAnchor="middle" fontSize="20">${ic}</text><text x=${ex} y=${ey+40} textAnchor="middle" fontSize="12" fill="#e9eaf4">${n.split(' ')[0]} · ур. ${l}</text></g></g>`})}<circle cx=${cx} cy=${cy} r="26" fill="#151722" stroke="#8b5cf6" strokeWidth="3"/><text x=${cx} y=${cy+9} textAnchor="middle" fontSize="26">${s.av}</text></svg>
+<small>Каждый светящийся узел — пройденный уровень. Нажмите на навык, чтобы увидеть историю.</small>${o&&html`<div class=stack style=${{gap:4,marginTop:10}}><b>${(SK.find(x=>x[0]===o)||[0,''])[1]}</b>${s.sk[o].h.map((e,i)=>html`<small key=${i}>${dfmt(e.d)} · +${e.n} XP · ${e.w}</small>`)}</div>`}</div>`}
+const ALLY=[['a1','🦊','Лис','Наставник'],['a2','🐺','Волк','Партнёр по тренировкам'],['a3','🦉','Сова','Ментор по коду'],['a4','🐱','Кот','Дизайнер']],al=t=>{const a=ALLY.find(x=>x[0]===t.who);return a?a[1]+' ':''};
+function mig(r){if(!r.eq){r.eq={w:1,a:0,r:0};r.tasks.forEach((t,i)=>{if(i%3===0)t.who=ALLY[(i/3|0)%4][0]})}return r}
+function Pixel({av,z=56}){const P={'🧙':['#6d28d9','#8b5cf6'],'🦸':['#1d4ed8','#3b82f6'],'🥷':['#1f2937','#475569'],'🧝':['#0f766e','#14b8a6'],'🤖':['#52525b','#a1a1aa'],'🦊':['#c2410c','#f97316']}[av]||['#6d28d9','#8b5cf6'];
+const C={h:P[0],a:P[1],s:'#f1c9a5',e:'#0c0d13',b:'#f59e0b',l:'#2a2e45',w:'#111827'},R=['...hhhh...','..hhhhhh..','..hssssh..','..sesses..','..ssssss..','...ssss...','.aaaaaaaa.','saaaaaaaas','saaabbaaas','.aaaaaaaa.','..ll..ll..','..ww..ww..'];
+return html`<svg viewBox='0 0 10 12' width=${z} height=${z*1.2} shapeRendering='crispEdges'>${R.flatMap((r,y)=>[...r].map((c,x)=>c==='.'?null:html`<rect key=${x+'-'+y} x=${x} y=${y} width='1' height='1' fill=${C[c]}/>`))}</svg>`}
+function Equip({s,up}){const E=s.eq||{w:0,a:0,r:0},S=[['w','⚔️','Оружие',['Деревянный меч','Стальной клинок','Клинок фокуса','Легендарный меч']],['a','🛡️','Броня',['Рубаха новичка','Кожаный доспех','Латы дисциплины','Броня чемпиона']],['r','💍','Артефакт',['Простой амулет','Кольцо мудрости','Талисман удачи','Корона мастера']]];
+return html`<div class=card><h3>Экипировка</h3><div class=g3>${S.map(([k,ic,n,nm])=>{const t=E[k],cost=(t+1)*100;return html`<div class=slot key=${k}><span class=sic>${ic}</span><b>${nm[t]}</b><small>${n} · ур. ${t}/3 · +${t*25} к рейтингу</small>${t<3?html`<button class='btn s' onClick=${()=>up(d=>{d.eq=d.eq||{w:0,a:0,r:0};if(d.coins>=cost){d.coins-=cost;d.eq[k]++;d.msgs.push('🛡️ Улучшено: '+nm[t+1])}else d.msgs.push('Не хватает LIFE COINS: нужно '+cost)})}>Улучшить · ${cost} 🪙</button>`:html`<small>Максимум</small>`}</div>`})}</div></div>`}
+const Line=({d})=>{const m=Math.max(1,...d),n=d.length-1||1,pts=d.map((v,i)=>[10+i/n*280,100-v/m*85]),str=pts.map(p=>p.join(',')).join(' ');
+return html`<svg viewBox='0 0 300 120' style=${{width:'100%',height:130}}><defs><linearGradient id='lg' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stopColor='#14b8a6' stopOpacity='0.5'/><stop offset='1' stopColor='#14b8a6' stopOpacity='0'/></linearGradient></defs><polygon fill='url(#lg)' points=${'10,105 '+str+' 290,105'}/><polyline fill='none' stroke='#14b8a6' strokeWidth='2.5' points=${str}/>${pts.map((p,i)=>html`<circle key=${i} cx=${p[0]} cy=${p[1]} r='4' fill='#14b8a6'><title>${d[i]} XP</title></circle>`)}</svg>`};
+function Velocity({s}){const dn=s.tasks.filter(t=>t.st==='done').length,p=pct(dn,s.tasks.length),ds=lastDays(28),w=[0,1,2,3].map(k=>ds.slice(k*7,k*7+7).reduce((a,d)=>a+(s.log[d]||0),0));
+return html`<div class=cols style=${{marginTop:16}}><div class=card><h3>Продуктивность</h3><div class=row style=${{flexWrap:'nowrap',gap:18}}><div style=${{position:'relative',width:120,height:120,flex:'none'}}><div class=donut style=${{background:'conic-gradient(var(--ok) 0 '+p+'%,var(--c2) 0)',...DM}}></div><b style=${{position:'absolute',inset:0,display:'grid',placeItems:'center',fontSize:22}}>${p}%</b></div><div class=stack style=${{gap:4}}><small>Выполнено: ${dn}</small><small>В работе: ${s.tasks.filter(t=>t.st==='prog').length}</small><small>Ожидает: ${s.tasks.filter(t=>t.st==='todo').length}</small></div></div></div><div class=card><h3>Скорость роста (XP по неделям)</h3><${Line} d=${w}/><div class=row><small class=grow>4 недели назад</small><small>Сейчас</small></div></div></div>`}
+function Goals({s,up}){
+const [ft,sf]=useState(''),[m,sm]=useState(null);
+const fields=g=>[{n:'title',l:'Название',v:g.title,r:1},{n:'desc',l:'Описание',v:g.desc,t:'area'},{n:'type',l:'Тип',v:g.type||'week',t:'sel',o:Object.entries(GT)},{n:'cat',l:'Категория',v:g.cat||'life',t:'sel',o:CATS},{n:'start',l:'Дата начала',v:g.start||TODAY(),t:'date'},{n:'end',l:'Дедлайн',v:g.end,t:'date'},{n:'tk',l:'Связанные задачи (Ctrl/Cmd для нескольких)',v:g.tk||[],t:'multi',o:s.tasks.map(t=>[t.id,t.title])},{n:'p',l:'Ручной прогресс, % (если нет задач)',v:g.p||0,t:'number'}];
+const save=o=>up(d=>{o.p=Math.min(100,Math.max(0,+o.p||0));if(m.id)Object.assign(d.goals.find(x=>x.id===m.id),o);else d.goals.push({id:id(),rw:false,...o})});
+return html`<${Hd} t="Цели"><button class=btn onClick=${()=>sm({})}>+ Новая цель</button><//>
+<div class=chips>${[['','Все'],...Object.entries(GT)].map(([k,l])=>html`<button key=${k} class="chip ${ft===k?'on':''}" onClick=${()=>sf(k)}>${l}</button>`)}</div>
+<div class=cols>${s.goals.filter(g=>!ft||g.type===ft).map(g=>{const p=gp(s,g),ls=g.tk.map(i=>s.tasks.find(t=>t.id===i)).filter(Boolean);return html`<div class=card key=${g.id}><div class=row style=${{alignItems:'flex-start',flexWrap:'nowrap'}}><${Ring} v=${p}/><div class=grow><h3 style=${{marginBottom:2}}>${g.rw?'🏆 ':''}${g.title}</h3><small>${g.desc}</small></div></div>
+<div class=row style=${{margin:'10px 0'}}><span class=tag>${GT[g.type]}</span><span class=tag>${cn(g.cat)}</span><small>${dfmt(g.start)} → ${dfmt(g.end)}</small></div>
+${ls.length>0&&html`<div class=stack style=${{gap:4,marginBottom:10}}>${ls.map(t=>html`<small key=${t.id}>${t.st==='done'?'✅':'⬜'} ${t.title}</small>`)}</div>`}
+<div class=row>${!ls.length&&html`<button class="btn s" onClick=${()=>up(d=>{const x=d.goals.find(y=>y.id===g.id);x.p=Math.min(100,x.p+10)})}>+10%</button>`}<button class="btn g s" onClick=${()=>sm(g)}>Изменить</button><button class="btn d s" onClick=${()=>up(d=>{d.goals=d.goals.filter(y=>y.id!==g.id)})}>Удалить</button></div></div>`})}</div>
+${!s.goals.length&&html`<div class="card mu">Целей пока нет. Поставьте первую.</div>`}
+${m&&html`<${Form} key=${m.id||'new'} title=${m.id?'Редактирование цели':'Новая цель'} f=${fields(m)} ok=${save} onClose=${()=>sm(null)}/>`}`}
+
+function Habits({s,up}){
+const [m,sm]=useState(false),t0=TODAY(),cal=lastDays(28);
+const dn=s.habits.filter(h=>h.days.includes(t0)).length;
+return html`<${Hd} t="Привычки"><button class=btn onClick=${()=>sm(true)}>+ Новая привычка</button><//>
+<div class=g4 style=${{marginBottom:16}}><${Stat} i="📋" l="Всего привычек" v=${s.habits.length}/><${Stat} i="✅" l="Сегодня выполнено" v=${dn+' / '+s.habits.length}/><${Stat} i="🔥" l="Лучшая серия" v=${Math.max(0,...s.habits.map(hs))}/><${Stat} i="📈" l="Выполнение за 28 дней" v=${pct(s.habits.reduce((a,h)=>a+cal.filter(d=>h.days.includes(d)).length,0),s.habits.length*28)+'%'}/></div>
+<div class=cols>${s.habits.map(h=>{const on=h.days.includes(t0);return html`<div class=card key=${h.id}><div class=row style=${{flexWrap:'nowrap'}}><button class="chk ${on?'on':''}" title="Отметить сегодня" onClick=${()=>up(d=>{const x=d.habits.find(y=>y.id===h.id);x.days=on?x.days.filter(z=>z!==t0):[...x.days,t0]})}>${on?'✓':''}</button><div class=grow><b>${h.name}</b><br/><small>${cn(h.cat)} · +10 XP в день</small></div><span class=coin>🔥 ${hs(h)}</span></div>
+<div class=cal>${cal.map(d=>html`<i key=${d} title=${dfmt(d)} class="${h.days.includes(d)?'on':''} ${d===t0?'td':''}"></i>`)}</div>
+<div class=row style=${{marginTop:10}}><small class=grow>${cal.filter(d=>h.days.includes(d)).length} из 28 дней · ${pct(cal.filter(d=>h.days.includes(d)).length,28)}%</small><button class="btn d s" onClick=${()=>up(d=>{d.habits=d.habits.filter(y=>y.id!==h.id)})}>Удалить</button></div></div>`})}</div>
+${m&&html`<${Form} title="Новая привычка" f=${[{n:'name',l:'Название',r:1},{n:'cat',l:'Категория',v:'life',t:'sel',o:CATS}]} ok=${o=>up(d=>{d.habits.push({id:id(),name:o.name,cat:o.cat,days:[],paid:[]})})} onClose=${()=>sm(false)}/>`}`}
+
+function Skills({s}){
+const [o,so]=useState(''),[vw,sv]=useState('tree');
+return html`<${Hd} t="Навыки"><button class="chip ${vw==='tree'?'on':''}" onClick=${()=>sv('tree')}>Древо</button><button class="chip ${vw==='cards'?'on':''}" onClick=${()=>sv('cards')}>Карточки</button><span class=coin>Всего XP навыков: ${fmt(Object.values(s.sk).reduce((a,k)=>a+k.xp,0))}</span><//>
+${vw==='tree'&&html`<${Tree} s=${s} o=${o} so=${so}/>`}<div class=cols>${(vw==='tree'?[]:SK).map(([k,n,ic,ds])=>{const x=s.sk[k],l=sl(x.xp);return html`<div class=card key=${k}><div class=row style=${{flexWrap:'nowrap'}}><div class=av style=${{width:54,height:54,fontSize:28}}>${ic}</div><div class=grow><h3 style=${{margin:0}}>${n}</h3><small>${ds}</small></div><span class="tag xp">Ур. ${l}</span></div>
+<${Bar} v=${x.xp%100}/><div class=row><small class=grow>${x.xp%100} / 100 XP</small><button class="btn g s" onClick=${()=>so(o===k?'':k)}>${o===k?'Скрыть':'История'}</button></div>
+${o===k&&html`<div class=stack style=${{gap:4,marginTop:10}}>${x.h.map((e,i)=>html`<small key=${i}>${dfmt(e.d)} · +${e.n} XP · ${e.w}</small>`)}</div>`}</div>`})}</div>`}
+
+function Learn({s,up}){
+const [m,sm]=useState(null),[ft,sf]=useState('');
+const T=[['Курс','Курс'],['Книга','Книга'],['Программа','Учебная программа'],['План','Личный план развития']],SS={plan:'Запланировано',prog:'В процессе',done:'Завершено'};
+const fields=l=>[{n:'title',l:'Название',v:l.title,r:1},{n:'type',l:'Тип',v:l.type||'Курс',t:'sel',o:T},{n:'desc',l:'Описание',v:l.desc,t:'area'},{n:'p',l:'Прогресс, %',v:l.p||0,t:'number'},{n:'st',l:'Статус',v:l.st||'plan',t:'sel',o:Object.entries(SS)},{n:'start',l:'Дата начала',v:l.start||TODAY(),t:'date'},{n:'end',l:'Планируемое завершение',v:l.end,t:'date'}];
+const save=o=>up(d=>{o.p=Math.min(100,Math.max(0,+o.p||0));if(o.st==='done')o.p=100;else if(o.p>=100)o.st='done';if(m.id)Object.assign(d.learning.find(x=>x.id===m.id),o);else d.learning.push({id:id(),rw:false,...o})});
+return html`<${Hd} t="Обучение"><button class=btn onClick=${()=>sm({})}>+ Добавить</button><//>
+<div class=chips>${[['','Все'],...T].map(([k,l])=>html`<button key=${k} class="chip ${ft===k?'on':''}" onClick=${()=>sf(k)}>${l}</button>`)}</div>
+<div class=cols>${s.learning.filter(l=>!ft||l.type===ft).map(l=>html`<div class=card key=${l.id}><div class=row><span class=tag>${l.type}</span><span class="tag ${l.st==='done'?'low':''}">${SS[l.st]}</span></div><h3 style=${{marginTop:10}}>${l.title}</h3><small>${l.desc}</small><${Bar} v=${l.p}/><div class=row><small class=grow>${l.p}% · ${dfmt(l.start)} → ${dfmt(l.end)}</small></div>
+<div class=row style=${{marginTop:8}}>${l.p<100&&html`<button class="btn s" onClick=${()=>up(d=>{const x=d.learning.find(y=>y.id===l.id);x.p=Math.min(100,x.p+10);if(x.st==='plan')x.st='prog'})}>+10%</button>`}<button class="btn g s" onClick=${()=>sm(l)}>Изменить</button><button class="btn d s" onClick=${()=>up(d=>{d.learning=d.learning.filter(y=>y.id!==l.id)})}>Удалить</button></div></div>`)}</div>
+${m&&html`<${Form} key=${m.id||'new'} title=${m.id?'Редактирование':'Новый материал'} f=${fields(m)} ok=${save} onClose=${()=>sm(null)}/>`}`}
+
+function Finance({s,up}){
+const [m,sm]=useState(false),cur=mk(0),sum=(k,ty)=>s.tx.filter(t=>t.date.startsWith(k)&&t.type===ty).reduce((a,t)=>a+t.amt,0);
+const ex={};s.tx.filter(t=>t.type==='out'&&t.date.startsWith(cur)).forEach(t=>ex[t.cat]=(ex[t.cat]||0)+t.amt);const tot=sum(cur,'out');
+return html`<${Hd} t="Финансы"><button class=btn onClick=${()=>sm(true)}>+ Операция</button><//>
+<div class=g4 style=${{marginBottom:16}}><${Stat} i="💼" l="Общий баланс" v=${fmt(bal(s))+' ₽'} sp=${[-5,-4,-3,-2,-1,0].map(i=>sum(mk(i),'in')-sum(mk(i),'out'))}/><${Stat} i="📥" l="Доход за месяц" v=${fmt(sum(cur,'in'))+' ₽'} sp=${[-5,-4,-3,-2,-1,0].map(i=>sum(mk(i),'in'))}/><${Stat} i="📤" l="Расход за месяц" v=${fmt(tot)+' ₽'} sp=${[-5,-4,-3,-2,-1,0].map(i=>sum(mk(i),'out'))}/><${Stat} i="💹" l="Сбережения за месяц" v=${fmt(sum(cur,'in')-tot)+' ₽'} sp=${[-5,-4,-3,-2,-1,0].map(i=>sum(mk(i),'in')-sum(mk(i),'out'))}/></div>
+<div class=cols><div class=card><h3>Доходы и расходы за 6 месяцев</h3><${Bars} d=${[-5,-4,-3,-2,-1,0].map(i=>({l:new Date(mk(i)+'-15T12:00').toLocaleDateString('ru',{month:'short'}),v:sum(mk(i),'in'),w:sum(mk(i),'out')}))}/><small>Фиолетовый — доходы, бирюзовый — расходы</small></div>
+<div class=card><h3>Расходы по категориям (месяц)</h3>${tot>0&&html`<div class=donut style=${{margin:'0 auto 14px',background:(()=>{let a=0;return 'conic-gradient('+Object.entries(ex).sort((x,y)=>y[1]-x[1]).map(([k,v],i)=>{const b=a;a+=v/tot*100;return COL[i%6]+' '+b+'% '+a+'%'}).join(',')+')'})(),...DM}}></div>`}${Object.entries(ex).sort((a,b)=>b[1]-a[1]).map(([k,v])=>html`<div key=${k}><div class=row><span class=grow>${k}</span><small>${fmt(v)} ₽</small></div><${Bar} v=${pct(v,tot)}/></div>`)}${!tot&&html`<div class=mu>В этом месяце расходов нет.</div>`}</div>
+<div class="card full scroll"><h3>История операций</h3><table><tbody>${s.tx.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,15).map(t=>html`<tr key=${t.id}><td>${dfmt(t.date)}</td><td>${t.cat}<br/><small>${t.note}</small></td><td style=${{textAlign:'right',color:t.type==='in'?'var(--ok)':'var(--tx)',whiteSpace:'nowrap'}}>${t.type==='in'?'+':'−'}${fmt(t.amt)} ₽</td><td style=${{width:40}}><button class="btn d s" title="Удалить" onClick=${()=>up(d=>{d.tx=d.tx.filter(y=>y.id!==t.id)})}>✕</button></td></tr>`)}</tbody></table></div></div>
+${m&&html`<${Form} title="Новая операция" f=${[{n:'type',l:'Тип',v:'out',t:'sel',o:[['in','Доход'],['out','Расход']]},{n:'amt',l:'Сумма, ₽',t:'number',r:1},{n:'cat',l:'Категория',v:'Еда',t:'sel',o:FC},{n:'date',l:'Дата',v:TODAY(),t:'date',r:1},{n:'note',l:'Комментарий'}]} ok=${o=>up(d=>{d.tx.push({id:id(),type:o.type,amt:Math.abs(+o.amt||0),cat:o.cat,date:o.date,note:o.note})})} onClose=${()=>sm(false)}/>`}`}
+
+function Ach({s}){
+const n=ACH.filter(a=>s.ach[a.id]).length;
+return html`<${Hd} t="Достижения"><span class=coin>🪙 ${s.coins} LIFE COINS</span><span class=tag>Открыто ${n} из ${ACH.length}</span><//>
+<div class=cols>${ACH.map(a=>{const u=s.ach[a.id],[c,t]=a.f(s);return html`<div class="card ach ${u?'un':'lock'}" key=${a.id}><div class=row style=${{flexWrap:'nowrap'}}><span class=ic>${u?a.i:'🔒'}</span><div class=grow><h3 style=${{margin:0}}>${a.t}</h3><small>${a.d}</small></div></div>${!u&&html`<${Bar} v=${pct(c,t)}/>`}<div class=row><small class=grow>${u?'Получено':Math.min(c,t)+' / '+t}</small><span class=coin>+${a.r} 🪙</span></div></div>`})}</div>`}
+
+function Analytics({s}){
+const dn=s.tasks.filter(t=>t.st==='done').length,pg=s.tasks.filter(t=>t.st==='prog').length,td=s.tasks.length-dn-pg;
+const total=Array.from({length:s.lvl-1},(_,i)=>need(i+1)).reduce((a,b)=>a+b,0)+s.xp,cur=mk(0),sum=(k,ty)=>s.tx.filter(t=>t.date.startsWith(k)&&t.type===ty).reduce((a,t)=>a+t.amt,0);
+const a=pct(dn,s.tasks.length),b=pct(dn+pg,s.tasks.length);
+return html`<${Hd} t="Аналитика"/>
+<div class=g4 style=${{marginBottom:16}}><${Stat} i="⭐" l="Всего XP" v=${fmt(total)}/><${Stat} i="✅" l="Задач выполнено" v=${dn}/><${Stat} i="🎯" l="Средний прогресс целей" v=${pct(s.goals.reduce((x,g)=>x+gp(s,g),0),s.goals.length*100)+'%'}/><${Stat} i="💼" l="Баланс" v=${fmt(bal(s))+' ₽'}/></div>
+<div class=cols><div class=card><h3>Динамика XP, 14 дней</h3><${Bars} d=${lastDays(14).map(d=>({l:d.slice(8),v:s.log[d]||0}))}/></div>
+<div class=card><h3>Выполненные задачи по дням</h3><${Bars} d=${lastDays(7).map(d=>({l:wd(d),v:s.tasks.filter(t=>t.dd===d&&t.st==='done').length}))}/></div>
+<div class=card><h3>Статусы задач</h3><div class=row style=${{flexWrap:'nowrap',gap:18}}><div class=donut style=${{background:'conic-gradient(var(--ok) 0 '+a+'%,var(--b) 0 '+b+'%,var(--c2) 0)',WebkitMask:'radial-gradient(circle 36px,transparent 98%,#000 100%)',mask:'radial-gradient(circle 36px,transparent 98%,#000 100%)'}}></div><div class=stack style=${{gap:4}}><small>🟢 Выполнено: ${dn}</small><small>🔵 В процессе: ${pg}</small><small>⚪ Ожидает: ${td}</small></div></div></div>
+<div class=card><h3>Развитие навыков</h3>${SK.map(([k,n])=>html`<div key=${k}><div class=row><span class=grow>${n}</span><small>Ур. ${sl(s.sk[k].xp)}</small></div><${Bar} v=${s.sk[k].xp%100}/></div>`)}</div>
+<div class=card><h3>Прогресс целей</h3>${s.goals.map(g=>html`<div key=${g.id}><div class=row><span class=grow>${g.title}</span><small>${gp(s,g)}%</small></div><${Bar} v=${gp(s,g)}/></div>`)}</div>
+<div class=card><h3>Финансы: доходы и расходы</h3><${Bars} d=${[-5,-4,-3,-2,-1,0].map(i=>({l:new Date(mk(i)+'-15T12:00').toLocaleDateString('ru',{month:'short'}),v:sum(mk(i),'in'),w:sum(mk(i),'out')}))}/></div></div>`}
+
+function Prefs({s,up}){
+const [nm,sn]=useState(s.name),[cf,sc]=useState(false);
+return html`<${Hd} t="Настройки"/><div class=cols>
+<div class=card><h3>Профиль персонажа</h3><label>Имя персонажа<input value=${nm} onInput=${e=>sn(e.target.value)} maxLength=24/></label><button class=btn onClick=${()=>{up(d=>{d.name=nm.trim()||'Герой'});pushToast('Имя сохранено')}}>Сохранить имя</button>
+<h3 style=${{marginTop:20}}>Аватар</h3><div class=row>${['🧙','🦸','🥷','🧝','🤖','🦊'].map(e=>html`<button key=${e} class="chip ${s.av===e?'on':''}" style=${{fontSize:24}} onClick=${()=>up(d=>{d.av=e})}>${e}</button>`)}</div></div>
+<div class=card><h3>Демонстрационные данные</h3><div class=stack><div><button class="btn g" onClick=${()=>up(d=>{gain(d,100,'life','Тестовый бонус');d.msgs.push('+100 XP (тест)')})}>Тест: получить +100 XP</button><br/><small>Проверка повышения уровня и достижений</small></div>
+<div><button class="btn g" onClick=${()=>up(d=>{d.tasks=[];d.goals=[];d.habits=[];d.learning=[];d.tx=[]})}>Очистить списки</button><br/><small>Удаляет задачи, цели, привычки, обучение и операции. Уровень и XP остаются.</small></div>
+<div><button class="btn d" onClick=${()=>{if(!cf){sc(true);return}try{localStorage.removeItem(KEY)}catch(e){}location.reload()}}>${cf?'Нажмите ещё раз для сброса':'Сбросить прототип'}</button><br/><small>Вернёт все демо-данные к исходным</small></div></div></div></div>`}
+
+const NAV=[['home','Главная','🏠',Home],['tasks','Мои задачи','✅',Tasks],['goals','Цели','🎯',Goals],['habits','Привычки','🔁',Habits],['skills','Навыки','⚔️',Skills],['learn','Обучение','📚',Learn],['fin','Финансы','💰',Finance],['ach','Достижения','🏆',Ach],['stats','Аналитика','📊',Analytics],['prefs','Настройки','⚙️',Prefs]];
+function App(){
+const [s,up]=useStore(),h=useHash(),[ts,st]=useState([]);
+useEffect(()=>{pushToast=m=>{const k=id();st(a=>[...a,{k,m}]);setTimeout(()=>st(a=>a.filter(x=>x.k!==k)),3500)}},[]);
+const P=(NAV.find(n=>n[0]===h)||NAV[0])[3];
+return html`<div class=app><aside><div class=logo>LIFE RPG</div><nav>${NAV.map(([k,l,i])=>html`<a key=${k} href=${'#'+k} class=${h===k?'on':''}><span>${i}</span>${l}</a>`)}</nav>
+<div class=mini><span style=${{fontSize:26}}>${s.av}</span><div class=grow><b>${s.name}</b><div>Ур. ${s.lvl} · ${s.xp}/${need(s.lvl)} XP</div></div></div></aside>
+<main key=${h}><${P} s=${s} up=${up}/></main><div class=toasts>${ts.map(t=>html`<div class=toast key=${t.k}>${t.m}</div>`)}</div></div>`}
+ReactDOM.createRoot(document.getElementById('root')).render(html`<${App}/>`);
+</script>
+</body>
+</html>
